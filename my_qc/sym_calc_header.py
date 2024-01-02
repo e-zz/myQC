@@ -266,6 +266,11 @@ def sv2tex(sv, rnd=0, col = 3, skip_null=True, env="gather*"):
         return sv2tex(sv2std(sv), rnd=rnd, col=col, skip_null=skip_null, env=env)
     raise Exception(f"Wrong var type {type(sv)}.")
 
+def mat2stb(mat):
+    'y,x indexes (in stb) of non-zero elements'
+    indices_non_nuls = np.nonzero(mat)
+    return [f"{x:04b} <- {y:04b}| {mat[x,y]}" for x,y in list(zip(indices_non_nuls[0], indices_non_nuls[1]))]
+
 # alias
 
 qc2tikz = quantikz_print
