@@ -124,9 +124,8 @@ def quantikz_print(qc):
     return t
 
 
-
 # == encoding
-# from pair.pair_bcs.encodes_convert import *
+from encodes_convert import *
 
 
 def vec2bit(vec, rnd=False, skip_null=True):
