@@ -65,8 +65,6 @@ int2bit = lambda x: ("{0:0" + f"{8}b}}").format(x)
 b2v = bit2vec
 i2b = int2bit
 v2b = vec2bit
-test = 1
-test2 = 3
 if __name__ == "__main__":
     print(bit2vec("111-"))
     print
