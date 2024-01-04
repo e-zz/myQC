@@ -307,6 +307,7 @@ def sv2prob(sv, rnd=None):
     return prob.real
 
 
+tex_ket = lambda x: f"\\ket{{{x}}}"
 def sv2tex(sv, rnd=0, col = 3, skip_null=True, env="gather*"):
     """
     Convert statevector to LaTeX string.
@@ -325,15 +326,21 @@ def sv2tex(sv, rnd=0, col = 3, skip_null=True, env="gather*"):
         output = ""
         i = 0
 
-        rnder = f"{{:.{rnd}f}}" if rnd else "{:.5f}"
-        # REFA separate the rounding and formatting
+        rnder = f"{{:0.{rnd}f}}" if rnd else "{:+.5f}"
+        rnder = "{:0." + f"{rnd}f}}" if rnd else "{:0.5f}"
+        rnder += "{:+." + f"{rnd}f}}" if rnd else "{:0.5f}"
+        rnder += "i"
+        is_null = lambda x: rnd and abs(np.linalg.norm(x)) < 1 / 10**rnd
         for ind, amp in sv.items():
-            if skip_null and rnd and abs(amp.real) < 1 / 10**rnd:
+            if skip_null and is_null(amp):
                 continue
 
-            if amp > 0:
-                output += "+"
-            output += rnder.format(amp.real) + f"\ket{{{ind}}}"
+            # if amp > 0:
+            # sign = "+" if amp.real > 0 else "-"
+            output += "+"
+            output += "(" + rnder.format(amp.real, amp.imag) + ")"
+            output += tex_ket(ind)
+
             if (i + 1) % col == 0:
                 output += " \\\\\n"
                 if "align" in env :
@@ -350,7 +357,7 @@ def sv2tex(sv, rnd=0, col = 3, skip_null=True, env="gather*"):
         # if isinstance(sv, list) or isinstance(sv, np.ndarray)  :
         # if sv is an array, convert into std dict and call again.
         return sv2tex(sv2std(sv), rnd=rnd, col=col, skip_null=skip_null, env=env)
-    raise Exception(f"Wrong var type {type(sv)}.")
+    raise Exception(f"sv: Wrong var type {type(sv)}.")
 
 def mat2stb(mat):
     'y,x indexes (in stb) of non-zero elements'
