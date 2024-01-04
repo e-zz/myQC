@@ -111,8 +111,6 @@ def mprint(md):
     display(Markdown(md))
 
 
-import array_to_latex as a2l
-mat2tex = lambda A: a2l.to_ltx(A, frmt="{:d}", arraytype="bmatrix", print_out=False)
 
 
 import re
@@ -164,7 +162,6 @@ def quantikz_print(qc):
     return t
 
 
-qc2tikz = quantikz_print
 
 # == encoding
 from encodes_convert import *
@@ -239,8 +236,6 @@ def get_final_sv(qc):
     return get_resulted_sv(qc)
 
 
-gqsv = get_resulted_sv
-gfsv = get_final_sv
 ### Define angles
 
 from qiskit.circuit import Parameter, ParameterVector
@@ -251,7 +246,6 @@ the = ParameterVector("t", 7)
 eta = Parameter("n")
 # the = [np.pi/4]*7
 
-sv2std = vec2bit
 
 
 def sv_dcit2prob(sv: dict, rnd=None, skip_null=True):
@@ -277,7 +271,6 @@ def sv_dcit2prob(sv: dict, rnd=None, skip_null=True):
         return {k: sv for k, sv in zip(keys, svs) if sv}
 
     return {k: sv for k, sv in zip(keys, svs)}
-
 
 def sv2prob(sv, rnd=None):
     """
@@ -366,6 +359,11 @@ def mat2stb(mat):
 
 # alias
 
+import array_to_latex as a2l
+mat2tex = lambda A: a2l.to_ltx(A, frmt="{:d}", arraytype="bmatrix", print_out=False)
+sv2std = vec2bit
+gqsv = get_resulted_sv
+gfsv = get_final_sv
 qc2tikz = quantikz_print
 
 if __name__ == "__main__":
