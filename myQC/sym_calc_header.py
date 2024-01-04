@@ -43,9 +43,16 @@ def sym_rnd(sym_exp, percision):
 
 def qc2tex(_qc, simplify=True, rnd=True, precision=5):
     """
-    convert quantumCircuit to latex string
-    simplify (bool): simplify the matrix with sympy.simp if true
-     precision (int): round the elements to certain digits if valid (default 5)
+    Convert QuantumCircuit to LaTeX string.
+
+    Args:
+        _qc (QuantumCircuit): The QuantumCircuit object to be converted.
+        simplify (bool): Simplify the matrix with sympy.simp if True. Default is True.
+        rnd (bool): Round the elements to a certain number of digits if True. Default is True.
+        precision (int): The number of digits to round to. Default is 5.
+
+    Returns:
+        str: The LaTeX string representation of the QuantumCircuit.
     """
     sym_mat = circuit_to_symbolic_unitary(qiskit_to_tk(_qc))
 
@@ -62,21 +69,45 @@ def qc2tex(_qc, simplify=True, rnd=True, precision=5):
 
 
 def lprint(latex_string):
-    "render of latex string"
+    """
+    Render LaTeX string.
+
+    Args:
+        latex_string (str): The LaTeX string to be rendered.
+    """
     display(Math(latex_string))
 
 
 def display_latex(obj_with_repr_latex):
+    """
+    Display LaTeX object.
+
+    Args:
+        obj_with_repr_latex: The object with a _repr_latex_ method.
+    """
     lprint(obj_with_repr_latex._repr_latex_())
 
 
 # pretty printer for matrix of circuits
 def qprint(_qc, simplify=True, rnd=True):
-    "pretty print of qc matrix"
+    """
+    Pretty print of QuantumCircuit matrix.
+
+    Args:
+        _qc (QuantumCircuit): The QuantumCircuit object to be printed.
+        simplify (bool): Simplify the matrix with sympy.simp if True. Default is True.
+        rnd (bool): Round the elements to a certain number of digits if True. Default is True.
+    """
     lprint(qc2tex(_qc, simplify=simplify, rnd=rnd))
 
 
 def mprint(md):
+    """
+    Display Markdown.
+
+    Args:
+        md (str): The Markdown string to be displayed.
+    """
     display(Markdown(md))
 
 
@@ -88,6 +119,15 @@ import re
 
 
 def quantikz_print(qc):
+    """
+    Print QuantumCircuit in quantikz format.
+
+    Args:
+        qc (QuantumCircuit): The QuantumCircuit object to be printed.
+
+    Returns:
+        str: The quantikz format string representation of the QuantumCircuit.
+    """
     t = qc.draw(output="latex_source")
     # print(t)
     spacing = "[row sep = 0.1cm, column sep=0.2cm]"
@@ -124,18 +164,27 @@ def quantikz_print(qc):
     return t
 
 
+qc2tikz = quantikz_print
+
 # == encoding
 from encodes_convert import *
 
 
 def vec2bit(vec, rnd=False, skip_null=True):
-    """Convert bitstring in standard binary encoding to a vector in standard binary basis
+    """
+    Convert bitstring in standard binary encoding to a vector in standard binary basis.
     [0,0,0,1] -> {'11':1}
 
     maybe we should make
     [0,1/2,0,1/4] -> {'01':1/2, '11':1/4}
 
-    but right now we don't need to bother
+    Args:
+        vec (list or np.ndarray): The bitstring in standard binary encoding.
+        rnd (bool): Round the elements to a certain number of digits if True. Default is False.
+        skip_null (bool): Skip null amplitudes if True. Default is True.
+
+    Returns:
+        dict: The vector in standard binary basis.
     """
     num_qubits = int(np.log2(len(vec)))
 
@@ -156,6 +205,15 @@ from qiskit import Aer, execute
 
 
 def get_resulted_sv(qc):
+    """
+    Get the resulted statevector from executing a QuantumCircuit.
+
+    Args:
+        qc (QuantumCircuit): The QuantumCircuit object to be executed.
+
+    Returns:
+        np.ndarray: The resulted statevector.
+    """
     backend = Aer.get_backend("qasm_simulator")
 
     res = execute(
@@ -167,6 +225,15 @@ def get_resulted_sv(qc):
 
 
 def get_final_sv(qc):
+    """
+    Get the final statevector from executing a QuantumCircuit.
+
+    Args:
+        qc (QuantumCircuit): The QuantumCircuit object to be executed.
+
+    Returns:
+        np.ndarray: The final statevector.
+    """
     qc.save_statevector()
 
     return get_resulted_sv(qc)
@@ -188,8 +255,17 @@ sv2std = vec2bit
 
 
 def sv_dcit2prob(sv: dict, rnd=None, skip_null=True):
-    """get normalized probobility distribution from statevector (amplitude)."""
-    # PERF: replace np.linalg.norm
+    """
+    Get the normalized probability distribution from a statevector.
+
+    Args:
+        sv (dict): The statevector.
+        rnd (int): The number of digits to round to. Default is None.
+        skip_null (bool): Skip null amplitudes if True. Default is True.
+
+    Returns:
+        dict: The normalized probability distribution.
+    """
     keys = list(sv.keys())
     svs = np.array(list(sv.values()))
 
@@ -204,8 +280,16 @@ def sv_dcit2prob(sv: dict, rnd=None, skip_null=True):
 
 
 def sv2prob(sv, rnd=None):
-    """get normalized probobility distribution from statevector (amplitude)."""
-    # if not isinstance(sv, np.array):
+    """
+    Get the normalized probability distribution from a statevector.
+
+    Args:
+        sv (np.ndarray): The statevector.
+        rnd (int): The number of digits to round to. Default is None.
+
+    Returns:
+        np.ndarray: The normalized probability distribution.
+    """
     sv = np.array(sv)
 
     if any(sv.conj()):
@@ -215,9 +299,8 @@ def sv2prob(sv, rnd=None):
         # sv.conj() == [Nan, ...]
         print("sv is real")
         return sv
-        # TODO raise error instead of returning sv
+# TODO raise error instead of returning sv
 
-    # norm = sum(prob) if renorm else 1
     if rnd:
         np.around(prob, rnd)
 
@@ -225,15 +308,18 @@ def sv2prob(sv, rnd=None):
 
 
 def sv2tex(sv, rnd=0, col = 3, skip_null=True, env="gather*"):
-    """ convert statevector to latex string.
-    Input:
-        sv(dict or qiskit.StateVector): statevector
-        rnd(int): digits to be rounded
-        col(int): number of basis in one line
-        skip_null(bool): skip null amplitude
+    """
+    Convert statevector to LaTeX string.
 
-    Output:
-        latex string of statevector
+    Args:
+        sv (dict or np.ndarray): The statevector.
+        rnd (int): The number of digits to round to. Default is 0.
+        col (int): The number of basis in one line. Default is 3.
+        skip_null (bool): Skip null amplitudes if True. Default is True.
+        env (str): The LaTeX environment to be used. Default is "gather*".
+
+    Returns:
+        str: The LaTeX string representation of the statevector.
     """
     if isinstance(sv, dict):
         output = ""
