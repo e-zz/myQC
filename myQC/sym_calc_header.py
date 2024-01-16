@@ -164,7 +164,7 @@ def quantikz_print(qc):
 
 
 # == encoding
-from encodes_convert import *
+from .encodes_convert import *
 
 
 def vec2bit(vec, rnd=False, skip_null=True):
@@ -352,10 +352,40 @@ def sv2tex(sv, rnd=0, col = 3, skip_null=True, env="gather*"):
         return sv2tex(sv2std(sv), rnd=rnd, col=col, skip_null=skip_null, env=env)
     raise Exception(f"sv: Wrong var type {type(sv)}.")
 
-def mat2stb(mat):
+def  latex_braket(x,y, op, style = "md"):
+    if style == "md":
+        return f"\\Braket{{{x}|{op}|{y}}}"
+    elif style == "tex":
+        return f"\\mel{{{x}}}{{{op}}}{{{y}}}"
+
+def int2bin(i, zfill=4):
+    bi = bin(i)[2:]
+    padded_binary = bi.zfill(zfill)
+    return padded_binary
+
+def mat2md_tab_row(mat, use_latex = False, op ="\cdot", zfill = 4,  style = "md"):
     'y,x indexes (in stb) of non-zero elements'
     indices_non_nuls = np.nonzero(mat)
-    return [f"{x:04b} <- {y:04b}| {mat[x,y]}" for x,y in list(zip(indices_non_nuls[0], indices_non_nuls[1]))]
+    
+    #  if not use_latex:
+    #   return [f"{x:04b} <- {y:04b}| {mat[x,y]}" for x,y in list(zip(indices_non_nuls[0], indices_non_nuls[1]))]
+
+    # TODO allow op to be customized
+    if style == "md":
+        return [f"${latex_braket(f'{int2bin(x,zfill=zfill)}' ,f'{int2bin(y,zfill=zfill)}', style='md', op=op)}$ | {mat[x,y]}" for x,y in list(zip(indices_non_nuls[0], indices_non_nuls[1]))]
+    elif style == "tex":
+        return [f"${latex_braket(f'{int2bin(x,zfill=zfill)}' ,f'{int2bin(y,zfill=zfill)}', style='tex', op=op)}$ & {mat[x,y]}" for x,y in list(zip(indices_non_nuls[0], indices_non_nuls[1]))]
+
+def  mat2md_tab(label, mat, zfill, rnd =3, style="md"):
+    if style == "md":
+        res = f'''||$\expval{{{label}}}$|\n|---|--:|\n'''
+        res +=  "|" + '|\n|'.join(mat2md_tab_row(np.round(mat , rnd), style=style, op=op) ) + "|"
+    elif style=="tex":
+        # NOTE: label will be used as op
+        res = ''
+        # res += f'''& $\expval{{{label}}}$ \\ \hline'''
+        res += '\\\\ \n'.join(mat2md_tab_row(np.round(mat , rnd), style=style, zfill = zfill, op=label))
+    return res
 
 # alias
 
