@@ -387,6 +387,10 @@ def  mat2md_tab(label, mat, zfill, rnd =3, style="md"):
         res += '\\\\ \n'.join(mat2md_tab_row(np.round(mat , rnd), style=style, zfill = zfill, op=label))
     return res
 
+def check_commutativity(A, B, threshold=1e-10):
+    commutator = A @ B - B @ A
+    return np.all(np.abs(commutator) < threshold)
+
 # alias
 
 import array_to_latex as a2l
