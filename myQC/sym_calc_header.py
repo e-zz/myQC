@@ -387,9 +387,15 @@ def  mat2md_tab(label, mat, zfill, rnd =3, style="md"):
         res += '\\\\ \n'.join(mat2md_tab_row(np.round(mat , rnd), style=style, zfill = zfill, op=label))
     return res
 
+def mat2stb(mat):
+    'y,x indexes (in stb) of non-zero elements'
+    indices_non_nuls = np.nonzero(mat)
+    return [f"{x:04b} <- {y:04b}| {mat[x,y]}" for x,y in list(zip(indices_non_nuls[0], indices_non_nuls[1]))]
+
 def check_commutativity(A, B, threshold=1e-10):
     commutator = A @ B - B @ A
-    return np.all(np.abs(commutator) < threshold)
+    non_zero_positions = np.nonzero(np.abs(commutator) > threshold)
+    return non_zero_positions[0].size == 0, non_zero_positions
 
 # alias
 
