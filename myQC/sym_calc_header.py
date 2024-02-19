@@ -392,7 +392,7 @@ def mat2md_tab_row(mat, use_latex = False, op ="\cdot", zfill = 4,  style = "md"
     elif style == "tex":
         return [f"${latex_braket(f'{int2bin(x,zfill=zfill)}' ,f'{int2bin(y,zfill=zfill)}', style='tex', op=op)}$ & {mat[x,y]}" for x,y in list(zip(indices_non_nuls[0], indices_non_nuls[1]))]
 
-def  mat2md_tab(label="mat", title_row= None, mat=None, zfill=8, rnd =3, style="md"):
+def  mat2md_tab(label="mat", mat=None, zfill=8, rnd =3, style="md"):
     """
     zfill: number of bits in the binary representation of the index.
     rnd: number of digits to round to.
