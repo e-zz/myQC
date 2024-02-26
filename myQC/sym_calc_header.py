@@ -376,10 +376,15 @@ def mat2md_tab_row(mat, use_latex = False, op ="\cdot", zfill = 4,  style = "md"
     elif style == "tex":
         return [f"${latex_braket(f'{int2bin(x,zfill=zfill)}' ,f'{int2bin(y,zfill=zfill)}', style='tex', op=op)}$ & {mat[x,y]}" for x,y in list(zip(indices_non_nuls[0], indices_non_nuls[1]))]
 
-def  mat2md_tab(label, mat, zfill, rnd =3, style="md"):
+def  mat2md_tab(label="mat", mat=None, zfill=8, rnd =3, style="md"):
+    """
+    zfill: number of bits in the binary representation of the index.
+    rnd: number of digits to round to.
+    style: md or tex.
+    """
     if style == "md":
         res = f'''||$\expval{{{label}}}$|\n|---|--:|\n'''
-        res +=  "|" + '|\n|'.join(mat2md_tab_row(np.round(mat , rnd), style=style, op=op) ) + "|"
+        res +=  "|" + '|\n|'.join(mat2md_tab_row(np.round(mat , rnd), style=style, zfill=zfill, op=label) ) + "|"
     elif style=="tex":
         # NOTE: label will be used as op
         res = ''

@@ -16,9 +16,14 @@ from sympy.physics.quantum import TensorProduct as tp
 
 # For your own good, use expand first.
 # It's super slow if there is only sym.simplify.
+
 def simp(x):
     return sym.simplify(sym.expand(x,tensorproduct=True))
     
+def sim_eval(x):
+    "simplify and evaluate the expression. Return a float."
+    return sym.simplify(x).evalf()
+
 theta = sym.symbols('theta',real=True)
 eta = sym.symbols('eta',real=True)
 
@@ -74,6 +79,8 @@ def Ctrl(gate): return vstack(hstack(g1, zeros),
 
 
 crx = Ctrl(rx)
+cry = Ctrl(ry)
+crz = Ctrl(rz)
 
 cx = Ctrl(x)
 cy = Ctrl(y)
