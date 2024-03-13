@@ -2,6 +2,26 @@ import numpy as np
 
 factor = 1 / np.sqrt(2)
 
+bit2int = lambda x: int(x, 2)
+
+    
+def sv_dict2sv(sv_dict, norm_tol=1e-4):
+    """ convert a sv in dict form to a numpy array:
+    {'00': 0.5, '01': 0.5, '10': 0.5, '11': 0.5} -> [0.5, 0.5, 0.5, 0.5]
+    """ 
+    if not sv_dict:
+        raise ValueError("sv_dict is empty")
+    
+    sv = np.zeros(2**len(list(sv_dict.keys())[0]), dtype=complex)
+    for key, val in sv_dict.items():
+        sv[bit2int(key)] += val
+    
+    norm = np.linalg.norm(sv)
+    # if norm is not close to 1, then warn the user
+    if abs(norm - 1) < norm_tol :
+        print(f"Warning: the norm of the statevector is {norm}, not 1") 
+    return sv
+
 
 def bit2vec(bits, num_qubits=None):
     """Convert bitstring in standard binary encoding to a vector in standard binary basis
