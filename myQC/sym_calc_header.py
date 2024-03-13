@@ -284,20 +284,27 @@ def sv2prob(sv, rnd=None):
         np.ndarray: The normalized probability distribution.
     """
     sv = np.array(sv)
+    
+    sv_type = sv.dtype
 
-    if any(sv.conj()):
+
+    if np.issubdtype(sv_type , np.complexfloating):
         prob = sv * sv.conj()
-    else:
+        if rnd:
+            np.around(prob, rnd)
+        prob = prob.real
+    elif np.issubdtype(sv_type , np.floating):
         # when sv is an array of real values.
         # sv.conj() == [Nan, ...]
-        print("sv is real")
-        return sv
-# TODO raise error instead of returning sv
+        prob = sv**2
+        
+    else: 
+        raise Exception("sv: Wrong var type.", sv, sv_type)
 
     if rnd:
-        np.around(prob, rnd)
+        prob = np.around(prob, rnd)
+    return prob
 
-    return prob.real
 
 
 tex_ket = lambda x: f"\\ket{{{x}}}"
