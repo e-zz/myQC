@@ -361,9 +361,18 @@ def sv2tex(sv, rnd=0, col = 3, skip_null=True, env="gather*"):
 
 def  latex_braket(x,y, op, style = "md"):
     if style == "md":
-        return f"\\Braket{{{x}|{op}|{y}}}"
+        # return f"\\Braket{{{x}|{op}|{y}}}"
+        if x == y:
+            return f"{x}"
+        else:
+            return f"{x}\leftarrow {y}"
     elif style == "tex":
-        return f"\\mel{{{x}}}{{{op}}}{{{y}}}"
+        # return f"\\mel{{{x}}}{{{op}}}{{{y}}}"
+        if x == y:
+            return f"{x}"
+        else:
+            return f"{x}, {y}"
+        # return f"\\mel{{{x}}}{{{op}}}{{{y}}}"
 
 def int2bin(i, zfill=4):
     bi = bin(i)[2:]
@@ -383,7 +392,7 @@ def mat2md_tab_row(mat, use_latex = False, op ="\cdot", zfill = 4,  style = "md"
     elif style == "tex":
         return [f"${latex_braket(f'{int2bin(x,zfill=zfill)}' ,f'{int2bin(y,zfill=zfill)}', style='tex', op=op)}$ & {mat[x,y]}" for x,y in list(zip(indices_non_nuls[0], indices_non_nuls[1]))]
 
-def  mat2md_tab(label="mat", mat=None, zfill=8, rnd =3, style="md"):
+def  mat2md_tab(label="mat", title_row= None, mat=None, zfill=8, rnd =3, style="md"):
     """
     zfill: number of bits in the binary representation of the index.
     rnd: number of digits to round to.
@@ -395,8 +404,9 @@ def  mat2md_tab(label="mat", mat=None, zfill=8, rnd =3, style="md"):
     elif style=="tex":
         # NOTE: label will be used as op
         res = ''
-        # res += f'''& $\expval{{{label}}}$ \\ \hline'''
+        # res += f'''& $\expval{{{label}}}$ \\\\ \hline \n'''
         res += '\\\\ \n'.join(mat2md_tab_row(np.round(mat , rnd), style=style, zfill = zfill, op=label))
+        res += "\\\\ \n"
     return res
 
 def mat2stb(mat):
