@@ -167,7 +167,7 @@ def quantikz_print(qc):
 from .encodes_convert import *
 
 
-def vec2bit(vec, rnd=False, skip_null=True):
+def vec2bit(vec, rnd=None, skip_null=True):
     """
     Convert bitstring in standard binary encoding to a vector in standard binary basis.
     [0,0,0,1] -> {'11':1}
@@ -188,7 +188,7 @@ def vec2bit(vec, rnd=False, skip_null=True):
     int2bit = "{0:0" + f"{num_qubits}b}}"
     # it gives a format string like {0:08b}
 
-    _vec = np.round(vec, decimals=4) if rnd else np.array(vec)
+    _vec = np.round(vec, decimals=rnd) if rnd else np.array(vec)
     if skip_null:
         sv_dict = {int2bit.format(i): _vec[i] for i in _vec.nonzero()[0]}
     else:
@@ -308,7 +308,7 @@ def sv2prob(sv, rnd=None):
 
 
 tex_ket = lambda x: f"\\ket{{{x}}}"
-def sv2tex(sv, rnd=0, col = 3, skip_null=True, env="gather*"):
+def sv2tex(sv, rnd=0, z_fill=8, col = 3, skip_null=True, env="gather*"):
     """
     Convert statevector to LaTeX string.
 
@@ -374,10 +374,7 @@ def  latex_braket(x,y, op, style = "md"):
             return f"{x}, {y}"
         # return f"\\mel{{{x}}}{{{op}}}{{{y}}}"
 
-def int2bin(i, zfill=4):
-    bi = bin(i)[2:]
-    padded_binary = bi.zfill(zfill)
-    return padded_binary
+from .encodes_convert import int2bin
 
 def mat2md_tab_row(mat, use_latex = False, op ="\cdot", zfill = 4,  style = "md"):
     'y,x indexes (in stb) of non-zero elements'
@@ -392,7 +389,7 @@ def mat2md_tab_row(mat, use_latex = False, op ="\cdot", zfill = 4,  style = "md"
     elif style == "tex":
         return [f"${latex_braket(f'{int2bin(x,zfill=zfill)}' ,f'{int2bin(y,zfill=zfill)}', style='tex', op=op)}$ & {mat[x,y]}" for x,y in list(zip(indices_non_nuls[0], indices_non_nuls[1]))]
 
-def  mat2md_tab(label="mat", mat=None, zfill=8, rnd =3, style="md"):
+def  mat2md_tab(label="mat", title_row= None, mat=None, zfill=8, rnd =3, style="md"):
     """
     zfill: number of bits in the binary representation of the index.
     rnd: number of digits to round to.

@@ -80,10 +80,13 @@ def vec2bit(vec, rnd=False, skip_null=True):
     return sv_dict
 
 
-int2bit = lambda x: ("{0:0" + f"{8}b}}").format(x)
+def int2bin(i, zfill=8):
+    bi = bin(i)[2:]
+    padded_binary = bi.zfill(zfill)
+    return padded_binary
 
 b2v = bit2vec
-i2b = int2bit
+i2b = int2bin
 v2b = vec2bit
 if __name__ == "__main__":
     print(bit2vec("111-"))
