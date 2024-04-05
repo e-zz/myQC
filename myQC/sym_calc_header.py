@@ -198,42 +198,41 @@ def vec2bit(vec, rnd=None, skip_null=True):
 
 
 # == qc run helper
-from qiskit import Aer, execute
 
 
-def get_resulted_sv(qc):
-    """
-    Get the resulted statevector from executing a QuantumCircuit.
+# def get_resulted_sv(qc):
+#     """
+#     Get the resulted statevector from executing a QuantumCircuit.
 
-    Args:
-        qc (QuantumCircuit): The QuantumCircuit object to be executed.
+#     Args:
+#         qc (QuantumCircuit): The QuantumCircuit object to be executed.
 
-    Returns:
-        np.ndarray: The resulted statevector.
-    """
-    backend = Aer.get_backend("qasm_simulator")
+#     Returns:
+#         np.ndarray: The resulted statevector.
+#     """
+#     backend = Aer.get_backend("qasm_simulator")
 
-    res = execute(
-        qc,
-        backend,
-    ).result()
+#     res = execute(
+#         qc,
+#         backend,
+#     ).result()
 
-    return res.get_statevector()
+#     return res.get_statevector()
 
 
-def get_final_sv(qc):
-    """
-    Get the final statevector from executing a QuantumCircuit.
+# def get_final_sv(qc):
+#     """
+#     Get the final statevector from executing a QuantumCircuit.
 
-    Args:
-        qc (QuantumCircuit): The QuantumCircuit object to be executed.
+#     Args:
+#         qc (QuantumCircuit): The QuantumCircuit object to be executed.
 
-    Returns:
-        np.ndarray: The final statevector.
-    """
-    qc.save_statevector()
+#     Returns:
+#         np.ndarray: The final statevector.
+#     """
+#     qc.save_statevector()
 
-    return get_resulted_sv(qc)
+#     return get_resulted_sv(qc)
 
 
 ### Define angles
@@ -421,8 +420,8 @@ def check_commutativity(A, B, threshold=1e-10):
 import array_to_latex as a2l
 mat2tex = lambda A: a2l.to_ltx(A, frmt="{:d}", arraytype="bmatrix", print_out=False)
 sv2std = vec2bit
-gqsv = get_resulted_sv
-gfsv = get_final_sv
+# gqsv = get_resulted_sv
+# gfsv = get_final_sv
 qc2tikz = quantikz_print
 
 if __name__ == "__main__":
