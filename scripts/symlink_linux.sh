@@ -1,4 +1,4 @@
-env_path=$(conda info --envs | grep -Po '(?:=\*)?pytket\K.*' | sed 's: ::g' | sed 's:^*::')
+env_path=$(conda info --envs | grep -Po '(?:=\*)?py310\K.*' | sed 's: ::g' | sed 's:^*::')
 # TODO test the script on linux
 # TODO test with folder myQC already existing
 target_path=$env_path/lib/python3.8/site-packages/myQC
