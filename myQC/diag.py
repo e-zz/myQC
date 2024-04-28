@@ -19,3 +19,11 @@ def diag_op(op, rnd=3):
         mat = npmat_complex(op)
     neig, nvec = np.linalg.eigh( mat )
     return np.round(neig, rnd), nvec.T
+
+
+def safe_real(data):
+    ''' safe real that checks if the array is completely real'''
+    if np.all(np.isreal(data)):
+        return data.real
+    else:
+        return data
