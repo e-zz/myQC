@@ -11,14 +11,16 @@ def npmat(mat):
     return np.array(mat).astype(np.float64)
     
 
-def diag_op(op, rnd=3):
+def diag_op(op, rnd=None):
     "return (eigs, vecs) of the diagonalized operator op"
     try:
         mat = npmat(op)
     except:
         mat = npmat_complex(op)
     neig, nvec = np.linalg.eigh( mat )
-    return np.round(neig, rnd), nvec.T
+    if rnd:
+        return np.round(neig, rnd), nvec.T
+    return neig, nvec.T
 
 
 def safe_real(data):
