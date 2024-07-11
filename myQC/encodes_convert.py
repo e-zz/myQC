@@ -5,7 +5,7 @@ factor = 1 / np.sqrt(2)
 bit2int = lambda x: int(x, 2)
 
     
-def sv_dict2sv(sv_dict, norm_tol=1e-4):
+def sv_dict2sv(sv_dict, norm_tol=1e-4, renorm=True):
     """ convert a sv in dict form to a numpy array:
     {'00': 0.5, '01': 0.5, '10': 0.5, '11': 0.5} -> [0.5, 0.5, 0.5, 0.5]
     """ 
@@ -20,6 +20,9 @@ def sv_dict2sv(sv_dict, norm_tol=1e-4):
     # if norm is not close to 1, then warn the user
     if abs(norm - 1) < norm_tol :
         print(f"Warning: the norm of the statevector is {norm}, not 1") 
+    
+    if renorm:
+        sv = sv / norm
     return sv
 
 
