@@ -9,21 +9,14 @@ def get_right_starting_0101(N):
 
 
 
-def count(binary_str, position_type=None):
-    bits = list(map(int, binary_str))  # Reverse and convert to list of bits
-    # position = 0 if position_type == 'even' else 1
-    # position = [0,1] if position_type == 'N' else [2,3]
-    # return sum(bits[i] for i in range(position, len(bits), 2))
-        # print([i for i in range(len(bits)) if i%4 // 2])
-    N = 0
-    P = 0
-    
+import numpy as np
 
-    for i in range(len(bits)):
-        if i % 2:
-            N += bits[i]
-        else:
-            P += bits[i]
+def count(binary_str, position_type=None):
+    bits = np.array(list(map(int, binary_str)))
+
+    N = np.sum(bits[::4]) + np.sum(bits[1::4])  # Sum of bits at even indices
+    P = np.sum(bits[2::4]) + np.sum(bits[3::4])  # Sum of bits at odd indices
+
     if position_type == 'N':
         return N
     elif position_type == 'P':
@@ -50,8 +43,10 @@ def n_counting_matrix_diag(N):
     return NP[:, 0], NP[:, 1]
 
 @lru_cache()
-def N_counting_matrix(num_qubits):
-    N, P = n_counting_matrix_diag(num_qubits)
+def N_counting_matrix(N):
+    # N, P = n_counting_matrix_diag(num_qubits)
+    NP =  np.array([count(format(i, f'0{N}b')) for i in range(2**N)])
+    N,P = NP[:, 0], NP[:, 1]
     # if part == "N":
     #     mat = np.diag(N)
     # elif part == "P":
@@ -197,8 +192,15 @@ if __name__ == "__main__":
         {"111111000000": 1}
     )
     bits = "000001011111"
-    print(count(bits, "N"), sum_bits_even_indices(bits))
-    print(count(bits, "P"), sum_bits_odd_indices(bits))
+    print(f'''
+This script provides bit-string counting that tells the number of N and P bits in a bit-string.
+
+For example, in the bit-string {bits}:
+
+    N: {count(bits, "N")}, even bits: {sum_bits_even_indices(bits)}
+    P: {count(bits, "P")}, odd bits: {sum_bits_odd_indices(bits)}
+
+''')
 
     print(sv2tex(sv, real_only=True))
     
@@ -253,7 +255,8 @@ if __name__ == "__main__":
     print(n_counting_matrix_diag(4))
     
     def test_sv_count():
-        sv = np.array([0, 0, 0, 1])
-        assert sv_count(sv, "N") == 1 and sv_count(sv, "P") == 1 and sv_count(sv, "N,P") == (1, 1), "Failed"
-        print(sv_count(sv, "N"))
+        sv = np.array([0]*15 + [1])
+        print(sv2std(sv))
+        print(sv_count(sv, "N"), sv_count(sv, "P"))
+        assert sv_count(sv, "N") == 2 and sv_count(sv, "P") == 2 and sv_count(sv, "N,P") == (2, 2), "Failed"
     test_sv_count()

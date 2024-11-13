@@ -12,8 +12,10 @@ npmat_complex = lambda mat: np.array(mat).astype(np.complex64)
 # check if the matrix is real
 # if it is, convert it to float64
 def npmat(mat):
-    assert np.all(np.array(mat).astype(np.float64) == np.array(mat)), "Matrix is not real"
-    return np.array(mat).astype(np.float64)
+    "obsolete"
+    n_mat = np.real_if_close(np.array(mat), tol=1e3) # abs_tol = tol * np.finfo(float).eps, which is 2.22e-16 on my machine
+    # assert np.all(.astype(np.float64) == np.array(mat)), "Matrix is not real"
+    return np.array(n_mat).astype(np.float64)
 
 from myQC.utils import short_timing
 
