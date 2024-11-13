@@ -27,11 +27,18 @@ def short_timing(f):
 # check linux or windows
 from platform import system
 from pathlib import Path
+import os
+home_path = os.path.expanduser("~")
+
+
 def WKDIR():
     if system() == 'Windows':
         return Path("C:/Users/zhang/Documents/WorkDir")
     else:
-        return Path("/home/jzhang-l/WorkDir")
+        if home_path.startswith("/homeijclab"):
+            return Path("/homeijclab/jzhang/Documents/")
+        else:
+            return Path("/home/jzhang-l/WorkDir")
 
 def overleaf_wkdir(proj, fig_dir):
     if system() == 'Windows':
@@ -43,7 +50,10 @@ def qc_wkdir():
     if system() == 'Windows':
         return WKDIR() / "py/Jupyter/wkdir/qiskit/pair/wktree/pair_vqe/particle_nuclei"
     else:
-        return WKDIR() / "Qiskit_jupyter/pair/wktree/pair_vqe/particle_nuclei/"
+        if home_path.startswith("/homeijclab"):
+            return WKDIR() / "pair_vqe"
+        else:
+            return WKDIR() / "Qiskit_jupyter/pair/wktree/pair_vqe/particle_nuclei/"
 
 def adapt_jl_wkdir():
     if system() == 'Windows':
