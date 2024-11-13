@@ -18,7 +18,7 @@ def sv_dict2sv(sv_dict, norm_tol=1e-4, renorm=True):
     
     norm = np.linalg.norm(sv)
     # if norm is not close to 1, then warn the user
-    if abs(norm - 1) < norm_tol :
+    if abs(norm - 1) > norm_tol :
         print(f"Warning: the norm of the statevector is {norm}, not 1") 
     
     if renorm:
