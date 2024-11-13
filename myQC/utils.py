@@ -41,9 +41,15 @@ def overleaf_wkdir(proj, fig_dir):
 
 def qc_wkdir():
     if system() == 'Windows':
-        return WKDIR() / "QuantumComputing"
+        return WKDIR() / "py/Jupyter/wkdir/qiskit/pair/wktree/pair_vqe/particle_nuclei"
     else:
         return WKDIR() / "Qiskit_jupyter/pair/wktree/pair_vqe/particle_nuclei/"
+
+def adapt_jl_wkdir():
+    if system() == 'Windows':
+        return WKDIR() / "jl/ADAPT.jl"
+    else:
+        return WKDIR() / "Julia/ADAPT.jl"
 
 
 if __name__ == "__main__":
