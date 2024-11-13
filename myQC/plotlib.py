@@ -4,6 +4,14 @@ from matplotlib import pyplot as plt, ticker as mticker
 plt.rc('text', usetex=True)
 plt.rc('font', family='serif')
 # plt.rcParams["mathtext.fontset"] = "cm"
+from itertools import cycle
+
+def saver(fig, fname, **kwargs):
+    print("saving to ", fname)
+    if fname:
+        fig.savefig(fname, bbox_inches ="tight", dpi = 300, **kwargs)
+        fig.savefig(str(fname).replace('.png','.pdf'), bbox_inches ="tight", dpi = 300, **kwargs)
+
 
 def plot(
     fig_ax=None,
@@ -43,16 +51,23 @@ def plot(
     if scale == "log":
         ax1.set_yscale("log")
 
+    default_ls = {"ls": "-", "marker": "."}
     # add another set of y axis labels in certain scale, which is the percentage of the difference over the base
 
     if i is not None:
+        if ls is None:
+            ls = cycle([{}])
+        else:
+            ls = cycle(ls)
+        ls_dict = {**default_ls, **next(ls)}
+
         if x is None:
             x = range(len(i))
         ax1.plot(
                 x,
             i,
             label=label[0],
-            marker=".",
+            **ls_dict,
         )
     ax1.set_xlabel(xlabel)
     ax1.set_ylabel(ylabel)
@@ -63,10 +78,16 @@ def plot(
 
     if js is not None:
         if ls is None:
-            ls = [{}] * len(js)
+            ls = cycle([{}])
+        elif len(ls) < len(js):
+            ls = cycle([ls[0]])
+
+        if label == "ADAPT-VQE":
+            label = cycle([None])
+        elif len(label) < len(js):
+            label = cycle([label[0]])
 
         for j, lbl,ls_dict in zip(js, label, ls):
-            default_ls = {"ls": "-", "marker": "."}
             ls_dict = {**default_ls, **ls_dict}
             if x is None:
                 _x = range(len(j))
@@ -251,26 +272,37 @@ def enlarge_plot(ax,factor = 0.1, scale="linear", axis = 'y'):
         ax.set_xlim(new_limit)
 
 panel_markers = ('(a)', '(b)', '(c)', '(d)', '(e)', '(f)', '(g)', '(h)', '(i)', '(j)', '(k)', '(l)', '(m)', '(n)', '(o)', '(p)', '(q)', '(r)', '(s)', '(t)', '(u)', '(v)', '(w)', '(x)', '(y)', '(z)')
-def subplots_marker(axs, mode = "append", xy=(0.1, 0.1), labels=None, text_option={}, **kwargs):
+def subplots_marker(axs, mode = "append", xy=(0.1, 0.1), marker_order =None, labels=None, text_option={}, **kwargs):
+    all_markers = panel_markers
+    if marker_order is not None:
+        all_markers = panel_markers[marker_order]
+
     if labels is None:
-        labels = panel_markers
+        labels = all_markers
     elif mode == "append":
-        labels = [f"{label} {text}" for text, label in zip(labels, panel_markers[:len(labels)])]
+        labels = [f"{label} {text}" for text, label in zip(labels, all_markers[:len(labels)])]
 
     axs = axs.flatten()
-    
+    texts = []
     for ax, label in zip(axs, labels):
-        ax.text(*xy, label, transform=ax.transAxes, **text_option)
+        texts.append(
+            ax.text(*xy, label, transform=ax.transAxes, **text_option)
+        )
+    return texts
+def ax_xticks_evenly_put(ax):
+    sub = lambda x: x[1] - x[0]
+    for s in (25, 20,10,5,4,2,1):
+        if sub(ax.get_xlim()) >= 4 * s:
+            break
+    ax.xaxis.set_major_locator(mticker.MultipleLocator(s))
 
 def xticks_evenly_put(axs) :
     "Try to put xticks evenly with proper gap. When the x-axis range is larger than 4 multiple of s, s is the gap."
-    sub = lambda x: x[1] - x[0]
-    for ax in axs.flatten():
-        for s in (25, 20,10,5,4,2,1):
-            if sub(ax.get_xlim()) >= 4 * s:
-                break
-        ax.xaxis.set_major_locator(mticker.MultipleLocator(s))
 
+    for ax in axs.flatten():
+        ax_xticks_evenly_put(ax)
+
+        
 def keep_bottom_xlabel(axs):
     "Remove x-labels for all but the bottom subplots."
     for ax in axs[:-1].flatten():
@@ -295,10 +327,20 @@ def get_xcenter(axs):
 
 def y_limit_unifier(axs):
     "Set the y-limits of all subplots to be the same."
+    if axs is list:
+        axs = np.array(axs)
+        
     y_min = min([ax.get_ylim()[0] for ax in axs.flatten()])
     y_max = max([ax.get_ylim()[1] for ax in axs.flatten()])
     for ax in axs.flatten():
         ax.set_ylim(y_min, y_max)
+
+def x_limit_unifier(axs):
+    "Set the x-limits of all subplots to be the same."
+    x_min = min([ax.get_xlim()[0] for ax in axs.flatten()])
+    x_max = max([ax.get_xlim()[1] for ax in axs.flatten()])
+    for ax in axs.flatten():
+        ax.set_xlim(x_min, x_max)
 
 class AxesFormatter():
     def __init__(self, fig, axs):
@@ -336,6 +378,49 @@ class AxesPosition():
         print([(self.x[x] + xshift, ax.get_position().y1+yshift) for ax in axs[0,:]])
         return ((self.x[x] + xshift, ax.get_position().y1+yshift) for ax in axs[0,:])
         
+
+from sympy import pi, Rational, latex
+
+def pi_axis_format_func_factory(density):
+    """ Return a angles format_func as axis ticks label style formater.
+
+    density
+    """
+    def format_func(value, tick_number):
+        frac = Rational(value / np.pi).limit_denominator(density)
+        if frac == 0:
+            return "0"
+        elif frac == 1:
+            return r"$\pi$"
+        else:
+            return r"$%s\pi$" % latex(frac)
+    return format_func
+
+def spectrum_tagging(fig_ax=None, coors=None, tags=None, **kwargs):
+    """Tag the spectrum with the given tags
+    If x given as list, y is assumed to not be a list but just a number. Assuming only one coordinate is needed to be a list (each point has a tag)
+
+    Args:
+        fig_ax (fig and axis, optional): The ax to be tagged. Defaults to None.
+        x (list, optional): x coordinates. Defaults to None.
+        y (list, optional): y coordinates. Defaults to None.
+        tags (str, optional): tags. Defaults to None.
+
+    Returns:
+        fig_ax
+    """
+    
+    _,ax = fig_ax
+    default_style = dict(fontsize=6, ha="center", va="center", zorder=5)
+    for (x,y),tag in zip(coors, tags):
+        ax.text(
+            x,
+            y,
+            tag,
+            **{**default_style, **kwargs}
+        )
+    return fig_ax
+
 
 if __name__ == "__main__":
     fig, axs = plt.subplots(2,2)
