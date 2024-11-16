@@ -421,6 +421,16 @@ def spectrum_tagging(fig_ax=None, coors=None, tags=None, **kwargs):
         )
     return fig_ax
 
+def legend_show_partial_lines(ax, selected_indices):
+    """ 
+    selected_indices: [ 0, 1, 2]  # Example: show only the first three lines
+    """
+    handles, labels = ax.get_legend_handles_labels()
+    # Select the lines you want to show in the legend
+    selected_handles = [handles[i] for i in selected_indices]
+    selected_labels = [labels[i] for i in selected_indices]
+    ax.legend(selected_handles, selected_labels)
+
 
 if __name__ == "__main__":
     fig, axs = plt.subplots(2,2)
