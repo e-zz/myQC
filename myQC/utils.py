@@ -30,12 +30,13 @@ from pathlib import Path
 import os
 home_path = os.path.expanduser("~")
 
+IDENTIFIER = "SEV" if home_path.startswith("/homeijclab") else "LOC"
 
 def WKDIR():
     if system() == 'Windows':
         return Path("C:/Users/zhang/Documents/WorkDir")
     else:
-        if home_path.startswith("/homeijclab"):
+        if IDENTIFIER == "SEV":
             return Path("/homeijclab/jzhang/Documents/")
         else:
             return Path("/home/jzhang-l/WorkDir")
@@ -50,7 +51,7 @@ def qc_wkdir():
     if system() == 'Windows':
         return WKDIR() / "py/Jupyter/wkdir/qiskit/pair/wktree/pair_vqe/particle_nuclei"
     else:
-        if home_path.startswith("/homeijclab"):
+        if IDENTIFIER == "SEV":
             return WKDIR() / "pair_vqe"
         else:
             return WKDIR() / "Qiskit_jupyter/pair/wktree/pair_vqe/particle_nuclei/"
