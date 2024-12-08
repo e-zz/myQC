@@ -4,6 +4,14 @@ factor = 1 / np.sqrt(2)
 
 bit2int = lambda x: int(x, 2)
 
+def to_sv(sv_: str | dict, **kwargs):
+    if isinstance(sv_, str):
+        sv_ = {sv_: 1}
+        return sv_dict2sv(sv_, **kwargs)
+    elif isinstance(sv_, dict):
+        return sv_dict2sv(sv_, **kwargs)
+    else:
+        raise ValueError("sv_ should be either a string or a dict")
     
 def sv_dict2sv(sv_dict, norm_tol=1e-4, renorm=True):
     """ convert a sv in dict form to a numpy array:
