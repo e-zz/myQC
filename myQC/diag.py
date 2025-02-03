@@ -39,8 +39,82 @@ def diag_op(op, rnd=None):
         return np.round(neig, rnd), nvec.T
     return neig, nvec.T
 
-    
+class _EigenSolver:
+    def __init__(self, H):
+        if not isinstance(H, np.ndarray):
+            raise ValueError("H must be a numpy array")
+        self.H = H
+        self.dim = H.shape[0]
+        self.nq = int(np.log2(self.dim))
 
+    def solve(self):
+        pass
+
+    def get_eigenvalues(self):
+        pass
+
+    def get_eigenstates(self):
+        pass
+
+    def get_ground_state(self):
+        pass
+
+    def get_ground_state_energy(self):
+        pass
+
+import numpy as np
+
+class ExactDiagnalizer(_EigenSolver):
+
+    def _diag(self):
+        return np.linalg.eigh(self.H)
+
+    def _solve(self):
+        self.eigenvalues, self.eigenstates = self._diag()
+        self.eigenstates = self.eigenstates.T
+        return self.eigenvalues, self.eigenstates
+    
+    def solve(self):
+        return self._solve()
+
+    def get_eigenvalues(self):
+        return self.eigenvalues
+
+    def get_eigenstates(self):
+        return self.eigenstates
+
+    def get_ground_state(self):
+        return self.eigenstates[:,0]
+
+    def get_ground_state_energy(self):
+        return self.eigenvalues[0]
+
+from qiskit.quantum_info import SparsePauliOp
+
+def number_operator(N):
+    """
+    Number operator for N qubits with pairing encoding
+    """
+    return SparsePauliOp.from_sparse_list([("I", [0], N)] + [("Z", [i], -1) for i in range(N)], num_qubits=N)
+
+def solve_exact_spec(H_mat, nn_expect = 10):
+
+    op_N = number_operator(10)
+    mat_N = op_N.to_matrix()
+    sv_N = lambda i: i.expectation_value(op_N).real
+    arr_N = lambda i: np.dot(i.conj(), mat_N @ i).real
+
+    v_gs = None
+    spectrum_exact = []
+    for e, v in zip(*diag_op(H_mat)):
+        nn =  arr_N(v)
+        if abs(nn - nn_expect) < 1e-2:
+            # spectrum_exact.append((e, sv_N(Statevector(v))))
+            spectrum_exact.append(e)
+            
+            if v_gs is None:
+                v_gs = v
+    return spectrum_exact, v_gs
 
 def safe_real(data):
     ''' safe real that checks if the array is completely real'''
