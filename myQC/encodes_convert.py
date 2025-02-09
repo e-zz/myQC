@@ -1,4 +1,5 @@
 import numpy as np
+from qiskit.quantum_info import Statevector as SV
 
 factor = 1 / np.sqrt(2)
 
@@ -95,6 +96,48 @@ def int2bin(i, zfill=8):
     bi = bin(i)[2:]
     padded_binary = bi.zfill(zfill)
     return padded_binary
+
+def user_sv_converter(sv, short_circuit=True, return_sv=False):
+    '''Convert user-friendly sv format to machine friendly format, which for now is
+
+    ```
+    sv = '00'
+    user_sv_converter(sv) 
+    >>> [1 0 0 0]
+
+    sv = {'00':1, '11': 1}  # GHZ state (not normalized)
+    user_sv_converter(sv) 
+    >>> [1/sqrt(2) 0 0 1/sqrt(2)] , normalization is forced
+    ```
+    
+    Args: 
+        sv (dict|str|others): sv to be converted into array
+    
+    Optional: 
+        short_circuit (boolean): whether to return the sv in the case of failing to convert
+    '''
+    
+    if return_sv:
+        to_sv = lambda x: SV(x)
+    else:
+        to_sv = lambda x: x
+
+    try:
+        if isinstance(sv, str):
+            # sv is str
+            return to_sv(bit2vec(sv))
+        elif isinstance(sv, dict):
+            # sv is dict
+            return to_sv(sv_dict2sv(sv))
+    except:
+        pass
+
+    if short_circuit:
+        # if sv is neither a string or a dict, or exception happens, and short_circuit is False, return the input
+        # Otherwise, return None
+        return sv
+
+
 
 b2v = bit2vec
 i2b = int2bin
