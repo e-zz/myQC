@@ -40,12 +40,15 @@ def WKDIR():
             return Path("/homeijclab/jzhang/Documents/")
         else:
             return Path("/home/jzhang-l/WorkDir")
+        
+def tex_dir():
+    if system() == 'Windows':
+        return WKDIR() / f"Tex"
+    else:
+        return WKDIR() / f"tex"
 
 def overleaf_wkdir(proj, fig_dir):
-    if system() == 'Windows':
-        return WKDIR() / f"Tex/overleaf/{proj}/.overleaf/git/{fig_dir}"
-    else:
-        return WKDIR() / f"tex/overleaf/{proj}/.overleaf/git/{fig_dir}"
+    return tex_dir() / f"overleaf/{proj}/.overleaf/git/{fig_dir}"
 
 def qc_wkdir():
     if system() == 'Windows':
