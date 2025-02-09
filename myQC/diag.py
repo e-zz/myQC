@@ -89,17 +89,20 @@ class ExactDiagnalizer(_EigenSolver):
     def get_ground_state_energy(self):
         return self.eigenvalues[0]
 
-from qiskit.quantum_info import SparsePauliOp
+from qiskit.quantum_info import SparsePauliOp, Statevector
 
-def number_operator(N):
+def hamming_weight(N):
     """
-    Number operator for N qubits with pairing encoding
+    hamming_weight operator for N qubits
     """
-    return SparsePauliOp.from_sparse_list([("I", [0], N)] + [("Z", [i], -1) for i in range(N)], num_qubits=N)
+    return SparsePauliOp.from_sparse_list([("I", [0], N)] + [("Z", [i], -1) for i in range(N)], num_qubits=N)  / 2
 
+
+from math import log2
 def solve_exact_spec(H_mat, nn_expect = 10):
-
-    op_N = number_operator(10)
+    '''Obsolete. Use myQC.EigenSolver.TotalProjDiagnalizer instead'''
+    dim = H_mat.shape[0] 
+    op_N = hamming_weight(int(log2(dim)))
     mat_N = op_N.to_matrix()
     sv_N = lambda i: i.expectation_value(op_N).real
     arr_N = lambda i: np.dot(i.conj(), mat_N @ i).real
@@ -109,8 +112,9 @@ def solve_exact_spec(H_mat, nn_expect = 10):
     for e, v in zip(*diag_op(H_mat)):
         nn =  arr_N(v)
         if abs(nn - nn_expect) < 1e-2:
-            # spectrum_exact.append((e, sv_N(Statevector(v))))
-            spectrum_exact.append(e)
+            print(f"eigenvalue: {e}, <N>: {nn}, v: {Statevector(v).to_dict()}")
+            spectrum_exact.append((e, Statevector(v)))
+            # spectrum_exact.append(e)
             
             if v_gs is None:
                 v_gs = v
