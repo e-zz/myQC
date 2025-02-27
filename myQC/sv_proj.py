@@ -81,8 +81,82 @@ class Statevector:
 
 count = lambda x: x.count("1")
 
-class Statevector_Proj(Statevector):
+from .opflow import op_num_neutron, op_num_proton
+count_nn = lambda Nb: np.diag(op_num_neutron(Nb).to_matrix())
+count_np = lambda Nb: np.diag(op_num_proton(Nb).to_matrix())
+class Number_Proj():
+    '''
+    
+    Props:
 
+        Nn: Target neutron number
+        Np: Target proton number
+        
+        vec_nn: The basis counting each element's hamming weight on neutron bits
+        vec_np: The basis counting each element's hamming weight on proton bits
+        
+        Nn_projector: A vector of 0 or 1. It's a mask vector for projection onto the good neutron number subspace. Similar to `vec_nn` but only non-zero where `vec_nn[i] == self.Nn`
+        Np_projector: A vector of 0 or 1. Similar to `self.Nn_projector` but for proton bits.    
+    
+    Methods
+
+    
+        proj_mask: projection mask vector 
+    '''
+
+    def __init__(self, num_blocks, Nn=None, Np=None):
+        self.vec_nn = count_nn(num_blocks)
+        self.vec_np = count_np(num_blocks)
+        
+        self.Nn_projector = None
+        self.Np_projector = None
+
+        self.proj_array = None
+        if Nn and Np:
+            self.proj_array = self.proj_mask(Nn=Nn, Np=Np)
+
+    @property
+    def Nn(self):
+        'Target Neutron number'
+        return self.__Nn
+    
+    @Nn.setter
+    def Nn(self, val):
+        self.__Nn =val
+        self.Nn_projector = (self.vec_nn==val).astype(int)
+
+    @property
+    def Np(self):
+        'Target Proton number'
+        return self.__Np
+    
+    @Np.setter
+    def Np(self, val):
+        self.__Np =val
+        self.Np_projector = (self.vec_nn==val).astype(int)
+
+    def proj_mask(self, Nn=None, Np=None):
+        if Nn is not None:
+            self.Nn = Nn
+        if Np is not None:
+            self.Np = Np
+        
+        assert Nn and Np, f'Error: Projection fail: Nn={Nn}, Np={Np}'
+        
+        vec_filter = np.logical_and(self.Nn_projector, self.Np_projector)
+        
+        return vec_filter
+
+    def proj(self, sv: np.ndarray):
+        "Return re-normalized projected state-vector"
+        # TODO check the np and nn of self.proj_array.
+        res = sv * self.proj_array
+        return res / np.linalg.norm(res)
+
+
+
+class Statevector_Proj(Statevector):
+    computational_basis = { }
     def __init__(self, sv=None, probs=None):
         """If probs is given, sv is ignored. And Statevector_Prob is degenerated as a Dict()"""
 
@@ -99,12 +173,14 @@ class Statevector_Proj(Statevector):
             if count(key) == N:
                 print(key, val)
 
-    def P_N(self, N):
+    def P_N(self, Nn, Np):
+        # TODO ref by using x.bit_count() method
         sv_dict = {key: val for key, val in self._sv_dict.items() if count(key) == N}
         if not sv_dict:
             print(f'Got 0-vector after proj to N={N} subspace')
             return self.__class__(self.sv * 0)
         return self.__class__(sv_dict).normalize()
+
 
     def __proj(self, eigs, vecs, targ=0):
         proj_c = vecs @ self.sv
