@@ -317,6 +317,24 @@ def keep_left_ylabel(axs):
     else:
         axs[0].set_ylabel('')
 
+def remove_all_y_labels(axs, common_label=None):
+    'Remove all y labels or replace by a common y_label in the very left.'
+    for ax in axs.flat:
+        ax.set_ylabel('')
+        
+    if common_label is not None:
+        figure = axs.flat[0].get_figure()
+        figure.supylabel(common_label)
+    
+def remove_all_x_labels(axs, common_label=None):
+    'Remove all x labels or replace by a common x_label in the very left.'
+    for ax in axs.flat:
+        ax.set_xlabel('')
+        
+    if common_label is not None:
+        figure = axs.flat[0].get_figure()
+        figure.supxlabel(common_label)
+
 def get_xcenter(axs):
     tl, br = axs[0,0].get_position(), axs[-1,-1].get_position()
     x0 = tl.x0
