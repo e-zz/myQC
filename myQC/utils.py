@@ -47,6 +47,8 @@ def tex_dir():
     else:
         return WKDIR() / f"tex"
 
+thesis_fig = tex_dir() / "pair_thesis/pic"
+
 def overleaf_wkdir(proj, fig_dir):
     return tex_dir() / f"overleaf/{proj}/.overleaf/git/{fig_dir}"
 
