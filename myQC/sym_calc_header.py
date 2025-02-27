@@ -40,6 +40,18 @@ def sym_rnd(sym_exp, percision):
             _sym_exp = _sym_exp.subs(a, round(a, percision))
     return _sym_exp
 
+def qc2sym(qc, simplify = True):
+    """
+        Convert QuantumCircuit to  matrix  (symbolic, if contating any symbols)
+
+    """
+    
+    sym_mat =  circuit_to_symbolic_unitary(qiskit_to_tk(qc))
+    if simplify:
+        sym_mat = simp(sym_mat)
+        sym_mat = trigsimp(sym_mat)
+    return sym_mat
+
 
 def qc2tex(_qc, simplify=True, rnd=True, precision=5):
     """
@@ -54,11 +66,8 @@ def qc2tex(_qc, simplify=True, rnd=True, precision=5):
     Returns:
         str: The LaTeX string representation of the QuantumCircuit.
     """
-    sym_mat = circuit_to_symbolic_unitary(qiskit_to_tk(_qc))
 
-    if simplify:
-        sym_mat = simp(sym_mat)
-        sym_mat = trigsimp(sym_mat)
+    sym_mat = qc2sym(_qc, simplify=simplify)
 
     if rnd:
         for a in sym.preorder_traversal(sym_mat):
