@@ -28,3 +28,31 @@ def H_NP_pairing(x=None, Nb=None, E_sp_gs = 0, **kwargs):
 two_blocks_spin_triplet_coeff = HamiltonianCoeffs(N, g= g(-1), E_sp_gs = 0)
 two_blocks_spin_singlet_coeff = HamiltonianCoeffs(N, g= g(1), E_sp_gs = 0)
 
+
+from pair import HamiltonianCoeffs, g, H
+class system:
+    '''
+        "system": {
+            "n_blocks": n_blocks,
+            "n_n": n_n,
+            "n_p": n_p,
+            "gap": gap,
+            "x": x,
+        },
+    '''
+    cell_size = 4
+    coeff_type = HamiltonianCoeffs
+    def __init__(self, n_blocks, n_n, n_p, gap, x):
+        self.n_blokcs = n_blocks 
+        self.N = self.cell_size * n_blocks
+        self.n_n = n_n 
+        self.n_p = n_p 
+        self.gap = gap
+        self.x = x
+
+    def get_H(self, **kwargs):
+        '''Fast factory of H'''
+        self.coeffs = self.coeff_type(self.N, g=g(self.x), gap=self.gap, E_sp_gs=0)
+        self.H = H(self.coeffs)
+        return self.H
+    

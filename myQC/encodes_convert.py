@@ -14,7 +14,7 @@ def to_sv(sv_: str | dict, **kwargs):
     else:
         raise ValueError("sv_ should be either a string or a dict")
     
-def sv_dict2sv(sv_dict, norm_tol=1e-4, renorm=True):
+def sv_dict2sv(sv_dict, norm_tol=1e-4, renorm=True, qiskit_sv = False):
     """ convert a sv in dict form to a numpy array:
     {'00': 0.5, '01': 0.5, '10': 0.5, '11': 0.5} -> [0.5, 0.5, 0.5, 0.5]
     """ 
@@ -32,6 +32,8 @@ def sv_dict2sv(sv_dict, norm_tol=1e-4, renorm=True):
     
     if renorm:
         sv = sv / norm
+    if qiskit_sv:
+        sv = SV(sv)
     return sv
 
 

@@ -6,11 +6,42 @@ plt.rc('font', family='serif')
 # plt.rcParams["mathtext.fontset"] = "cm"
 from itertools import cycle
 
-def saver(fig, fname, **kwargs):
+tab_colors = ['tab:blue', 'tab:orange', 'tab:green', 'tab:red', 'tab:purple', 'tab:brown', 'tab:pink', 'tab:gray', 'tab:olive', 'tab:cyan']
+
+color_cycle = cycle(tab_colors)
+
+def saver(fig, fname=None, **kwargs):
     print("saving to ", fname)
     if fname:
         fig.savefig(fname, bbox_inches ="tight", dpi = 300, **kwargs)
         fig.savefig(str(fname).replace('.png','.pdf'), bbox_inches ="tight", dpi = 300, **kwargs)
+        
+from matplotlib.axes import Axes
+
+default_hline_label_style = dict(      
+    x=0.98,
+    va="bottom",
+    ha="right",
+)
+
+default_hline_style = dict(
+    color="black",
+    linestyle="--",
+    label="Exact",
+)
+
+def add_hline(ax:Axes, target, ls={}, ts={}, label=""):
+    
+    ax.axhline(
+        y=target,
+        **{**default_hline_style,**ls},
+    )
+    ax.text(
+        s=label,
+        **{**dict(y=target), **default_hline_label_style,**ts},
+        # bbox=dict(facecolor="w", alpha=0.5),
+        transform=ax.get_yaxis_transform(),
+    )
 
 
 def plot(
@@ -22,7 +53,7 @@ def plot(
     xtickLabels = None,
     label="ADAPT-VQE",
     xlabel="Iteration",
-    ylabel=r"$\langle H \rangle$ (energy)",
+    ylabel=r"$\langle H \rangle$",
     scale="linear",
     second_scale=None,
     second_scale_base=1,
@@ -170,6 +201,8 @@ def plot(
         ax1.legend(bbox_to_anchor=(1.05, 1), loc='upper left', ncol = 1)
     elif legend_loc == "inside":
         ax1.legend()
+    elif legend_loc == 'remove':
+        ax1.legend().remove()
     
     return fig, ax1
 
@@ -449,6 +482,8 @@ def legend_show_partial_lines(ax, selected_indices):
     selected_labels = [labels[i] for i in selected_indices]
     ax.legend(selected_handles, selected_labels)
 
+def braket(s):
+    return rf"\langle {s} \rangle"
 
 if __name__ == "__main__":
     fig, axs = plt.subplots(2,2)

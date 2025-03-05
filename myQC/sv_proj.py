@@ -11,7 +11,7 @@ from .sym_calc_header import sv2prob, sv_dict2sv, vec2bit
 from qiskit.quantum_info import Statevector as SV
 
 # TODO better way to handle floating point error?
-Empty_sv_threshold = 1e-2
+Empty_sv_threshold = 1e-8
 
 # TODO consider removing Statevector? or use qiskit.statevector as the main workhorse
 class Statevector:
@@ -37,17 +37,19 @@ class Statevector:
         if isinstance(sv, dict):
             # print("Statevector: sv is a dict." )
             # print(type(sv))
-            self.sv = sv_dict2sv(sv) 
+            self.sv = SV(sv_dict2sv(sv))
             self._sv_dict = sv
         elif isinstance(sv, (list, tuple, np.ndarray)):
-            self.sv = np.array(sv) 
+            self.sv = SV(np.array(sv))
             self._sv_dict = vec2bit(sv)
         elif isinstance(sv, SV):
-            raise NotImplementedError('Input sv with type Statevector is not supported yet')
+            self.sv = sv
+            self._sv_dict = sv.to_dict()
         else:
             raise ValueError("sv must be a dict or a list-like object, instead of ", type(sv))
         
-        self.probs = vec2bit(sv2prob(self.sv))    
+        # self.probs = vec2bit(sv2prob(self.sv))    
+        self.probs = self.sv.probabilities_dict()
     
     def sv_dict(self, decimals=None):
         if decimals is not None:
@@ -55,29 +57,40 @@ class Statevector:
         return self._sv_dict
 
     to_dict = sv_dict
+    
+    @property
+    def data(self):
+        return self.sv.data
+    
 
     @property
     def probs(self):
         return self.__probs
     
+    def expectation_value(self,*args,**kwargs):
+        return self.sv.expectation_value(*args,**kwargs)
+    
     @probs.setter
     def probs(self, val):
         self.__probs =val
 
+    # TODO refa normalize
     def normalize(self):
         # empty check
-        if not self.sv.any() or np.linalg.norm(self.sv) < Empty_sv_threshold:
+        norm = self.norm 
+        if norm < Empty_sv_threshold:
+            raise(f"Can't normalize a null vector, the norm of which is {norm}")
+        # if not self.sv.any() or np.linalg.norm(self.sv) < Empty_sv_threshold:
         # if not self.sv.any() :
-            return self.__class__(self.sv)
-        self.sv /= np.linalg.norm(self.sv)
         return self.__class__(self.sv)
+        # return self.__class__(self.sv)
 
     @property
     def norm(self):
-        return np.linalg.norm(self.sv)
+        return np.linalg.norm(self.data)
 
     def __repr__(self):
-        return f"Statevector: {vec2bit(np.round(self.sv, 4))}"
+        return f"Statevector: {vec2bit(np.round(self.data, 4))}"
 
 count = lambda x: x.count("1")
 
@@ -133,7 +146,7 @@ class Number_Proj():
     @Np.setter
     def Np(self, val):
         self.__Np =val
-        self.Np_projector = (self.vec_nn==val).astype(int)
+        self.Np_projector = (self.vec_np==val).astype(int)
 
     def proj_mask(self, Nn=None, Np=None):
         if Nn is not None:
@@ -178,12 +191,12 @@ class Statevector_Proj(Statevector):
         sv_dict = {key: val for key, val in self._sv_dict.items() if count(key) == N}
         if not sv_dict:
             print(f'Got 0-vector after proj to N={N} subspace')
-            return self.__class__(self.sv * 0)
+            return self.__class__(self.data * 0)
         return self.__class__(sv_dict).normalize()
 
 
-    def __proj(self, eigs, vecs, targ=0):
-        proj_c = vecs @ self.sv
+    def __proj(self, eigs, vecs, targ=0, sym = None):
+        proj_c = vecs @ self.data
         for i, c in enumerate(proj_c):
             if abs(eigs[i] - targ) > 1e-4:
                 proj_c[i] = 0
@@ -193,7 +206,7 @@ class Statevector_Proj(Statevector):
                 from myQC.sym_calc_header import sv2std
                 import numpy as np
                 if abs(c) > 1e-4:
-                    print(f"{proj_c[i]} * \ket{{ {eigs[i]} }} = {sv2std( np.round(vecs[i], 4))}\n")
+                    print(f"{proj_c[i]:.3f} * \ket{{ {sym if sym is not None else ''} {eigs[i]} }} = {sv2std( np.round(vecs[i], 4))}\n")
 
         proj_sv = proj_c @ vecs
 
@@ -206,7 +219,7 @@ class Statevector_Proj(Statevector):
         ...
 
         """
-        sv = self.__proj(*s2_eig, targ=S * (S + 1))
+        sv = self.__proj(*s2_eig, targ=S * (S + 1), sym='S2')
 
         if M:
             return sv.P_Sz(M)
@@ -218,21 +231,21 @@ class Statevector_Proj(Statevector):
         If S=0,
 
         """
-        return self.__proj(*sz_eig, targ=sz)
+        return self.__proj(*sz_eig, targ=sz, sym='Sz')
 
     def P_Tz(self, tz=0):
         """Projection onto T eigen-subspace
         If T=0,
 
         """
-        return self.__proj(*tz_eig, targ=tz)
+        return self.__proj(*tz_eig, targ=tz, sym='Tz')
 
     def P_T(self, T=0, M = None):
         """Projection onto T eigen-subspace
         If T=0,
 
         """
-        sv = self.__proj(*t2_eig, targ=T * (T + 1))
+        sv = self.__proj(*t2_eig, targ=T * (T + 1), sym='T2')
         
 
         if M:

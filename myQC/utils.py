@@ -52,6 +52,12 @@ thesis_fig = tex_dir() / "pair_thesis/pic"
 def overleaf_wkdir(proj, fig_dir):
     return tex_dir() / f"overleaf/{proj}/.overleaf/git/{fig_dir}"
 
+def qiskit_wkdir():
+    if system() == 'Windows':
+        return WKDIR() / "py/Jupyter/wkdir/qiskit"
+    else:
+        pass
+
 def qc_wkdir():
     if system() == 'Windows':
         return WKDIR() / "py/Jupyter/wkdir/qiskit/pair/wktree/pair_vqe/particle_nuclei"

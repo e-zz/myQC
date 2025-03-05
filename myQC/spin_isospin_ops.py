@@ -6,13 +6,13 @@ iiii = tp(ii,ii,ii,ii)
 
 
 # splus = tp(ii, Qp, z , z @ Qm ) + tp(Qp, z , z @ Qm , ii)
-splus = tp( Qp @ z ,  Qm , ii , ii  ) + tp(  ii , ii , Qp @ z,  Qm  )
+splus = tp( Qp ,  Qm , ii , ii  ) + tp(  ii , ii , Qp,  Qm  )
 Splus = tp(splus, iiii) + tp(iiii, splus)
 
 splus = mat(splus) 
 Splus = mat(Splus)
 
-sminus = tp( z @ Qm ,  Qp , ii , ii  ) + tp(  ii , ii , z @ Qm ,  Qp  )
+sminus = tp( Qm ,  Qp , ii , ii  ) + tp(  ii , ii , Qm ,  Qp  )
 # sminus = np.matrix(splus.tolist()).conj().T
 Sminus = tp(sminus, iiii) + tp(iiii, sminus)
 
@@ -24,7 +24,8 @@ s_y = 1j*(sminus-splus)/2
 
 S_x = (Sminus+Splus)/2
 S_y = 1j*(Sminus-Splus)/2
-
+# s_zd = (0 0 )
+#        (0 -1)
 s_zd = mat( [[0,0], [0, -1/2]] ) # down = 0,2 for spin
 s_zd = [[ii]*i + [s_zd] + [ii]*(3-i) for i in (0, 2)]
 s_zu = mat( [[0,0], [0, 1/2]] ) # up = 1,3 for spin
