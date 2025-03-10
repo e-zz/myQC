@@ -5,13 +5,14 @@ t2_eig = diag_op(T2)
 sz_eig = diag_op(S_z)
 tz_eig = diag_op(T_z)
 
+null_sv = lambda num_qubits: sv_dict2sv({'0'*num_qubits: 1})
 
 import numpy as np
 from .sym_calc_header import sv2prob, sv_dict2sv, vec2bit
 from qiskit.quantum_info import Statevector as SV
 
 # TODO better way to handle floating point error?
-Empty_sv_threshold = 1e-8
+Empty_sv_threshold = 1e-15
 
 # TODO consider removing Statevector? or use qiskit.statevector as the main workhorse
 class Statevector:
@@ -48,6 +49,8 @@ class Statevector:
         else:
             raise ValueError("sv must be a dict or a list-like object, instead of ", type(sv))
         
+        self.num_qubits = self.sv.num_qubits
+        
         # self.probs = vec2bit(sv2prob(self.sv))    
         self.probs = self.sv.probabilities_dict()
     
@@ -78,12 +81,12 @@ class Statevector:
     def normalize(self):
         # empty check
         norm = self.norm 
+        print(norm)
         if norm < Empty_sv_threshold:
-            raise(f"Can't normalize a null vector, the norm of which is {norm}")
-        # if not self.sv.any() or np.linalg.norm(self.sv) < Empty_sv_threshold:
-        # if not self.sv.any() :
-        return self.__class__(self.sv)
-        # return self.__class__(self.sv)
+            print(f"Norm after Projection is {norm}, too small and disregarded")
+            return self.__class__(null_sv(self.num_qubits))
+
+        return self.__class__(self.data/norm)
 
     @property
     def norm(self):
@@ -94,11 +97,12 @@ class Statevector:
 
 count = lambda x: x.count("1")
 
-from .opflow import op_num_neutron, op_num_proton
+from .opflow import op_num_neutron, op_num_proton, op_num 
 count_nn = lambda Nb: np.diag(op_num_neutron(Nb).to_matrix())
 count_np = lambda Nb: np.diag(op_num_proton(Nb).to_matrix())
+count_a = lambda Nb: np.diag(op_num(Nb).to_matrix())
 class Number_Proj():
-    '''
+    ''' Warning: the sv after projection is NOT NORMALIZED
     
     Props:
 
@@ -123,10 +127,15 @@ class Number_Proj():
         
         self.Nn_projector = None
         self.Np_projector = None
+        
+        self.vec_a = count_a(num_blocks)
 
+        self.__Nn = Nn
+        self.__Np = Np
         self.proj_array = None
         if Nn and Np:
             self.proj_array = self.proj_mask(Nn=Nn, Np=Np)
+
 
     @property
     def Nn(self):
@@ -136,7 +145,10 @@ class Number_Proj():
     @Nn.setter
     def Nn(self, val):
         self.__Nn =val
+        if self.__Np is not None:
+            self.A = self.__Nn + self.__Np
         self.Nn_projector = (self.vec_nn==val).astype(int)
+        
 
     @property
     def Np(self):
@@ -146,13 +158,28 @@ class Number_Proj():
     @Np.setter
     def Np(self, val):
         self.__Np =val
+        if self.__Nn is not None:
+            self.A = self.__Nn + self.__Np
         self.Np_projector = (self.vec_np==val).astype(int)
 
-    def proj_mask(self, Nn=None, Np=None):
+    @property
+    def A(self):
+        if self.__A is None:
+            self.__A = self.Nn + self.Np
+        return self.__A
+    
+    @A.setter
+    def A(self, val):
+        self.__A =val
+        # self.A_projector = (self.vec_a==val).astype(int)
+    
+    def proj_mask(self, Nn=None, Np=None, A=None):
         if Nn is not None:
             self.Nn = Nn
         if Np is not None:
             self.Np = Np
+        if A is not None:
+            return self.Tot_proj_mask(A)
         
         assert Nn and Np, f'Error: Projection fail: Nn={Nn}, Np={Np}'
         
@@ -160,16 +187,43 @@ class Number_Proj():
         
         return vec_filter
 
-    def proj(self, sv: np.ndarray):
+    def proj(self, sv: np.ndarray, renormalize = False):
         "Return re-normalized projected state-vector"
         # TODO check the np and nn of self.proj_array.
         res = sv * self.proj_array
-        return res / np.linalg.norm(res)
+        if renormalize:
+            res = res / np.linalg.norm(res)
+        return res
+    
+class Tot_Number_Proj(Number_Proj):
 
+    def __init__(self, num_blocks, Nn=None, Np=None):
+        super().__init__(num_blocks, Nn, Np)
+
+        if Nn and Np:
+            self.proj_array = self.Tot_proj_mask()
+
+    @property
+    def A(self):
+        if self.__A is None:
+            self.__A = self.Nn + self.Np
+        return self.__A
+    
+    @A.setter
+    def A(self, val):
+        self.__A =val
+        self.A_projector = (self.vec_a==val).astype(int)
+
+    def Tot_proj_mask(self):
+        return self.A_projector
 
 
 class Statevector_Proj(Statevector):
     computational_basis = { }
+    N_proj:Number_Proj = None
+    Nn, Np = None, None
+    A = None
+    A_proj:Number_Proj = None
     def __init__(self, sv=None, probs=None):
         """If probs is given, sv is ignored. And Statevector_Prob is degenerated as a Dict()"""
 
@@ -186,13 +240,29 @@ class Statevector_Proj(Statevector):
             if count(key) == N:
                 print(key, val)
 
+    def P_A(self, A):
+        'Total particle number projection'
+        # TODO ref by using x.bit_count() method
+        if Statevector_Proj.A_proj is None or (A != Statevector_Proj.A) :
+            Statevector_Proj.A_proj = Tot_Number_Proj(self.sv.num_qubits // 4, A-1, 1)
+            Statevector_Proj.A = A
+
+        proj_sv = Statevector_Proj.A_proj.proj(self.sv.data, renormalize=False)
+            # print(f'Got 0-vector after proj to N={N} subspace')
+            # return self.__class__(null_sv(N))
+        return self.__class__(proj_sv).normalize()
+
     def P_N(self, Nn, Np):
         # TODO ref by using x.bit_count() method
-        sv_dict = {key: val for key, val in self._sv_dict.items() if count(key) == N}
-        if not sv_dict:
-            print(f'Got 0-vector after proj to N={N} subspace')
-            return self.__class__(self.data * 0)
-        return self.__class__(sv_dict).normalize()
+        if Statevector_Proj.N_proj is None or (Nn != Statevector_Proj.Nn) or (Np != Statevector_Proj.Np):
+            Statevector_Proj.N_proj = Number_Proj(self.sv.num_qubits // 4, Nn, Np)
+            Statevector_Proj.Np = Np
+            Statevector_Proj.Nn = Nn
+
+        proj_sv = Statevector_Proj.N_proj.proj(self.sv.data, renormalize=False)
+            # print(f'Got 0-vector after proj to N={N} subspace')
+            # return self.__class__(null_sv(N))
+        return self.__class__(proj_sv).normalize()
 
 
     def __proj(self, eigs, vecs, targ=0, sym = None):

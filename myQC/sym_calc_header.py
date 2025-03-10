@@ -27,7 +27,12 @@ simp = lambda x: sym.simplify(sym.expand(x))
 
 
 ## == jupyter output
-from IPython.display import display, Math, Markdown
+try:
+    from IPython.display import display, Math, Markdown
+except ImportError:
+    display = None
+    Math = None
+    Markdown = None
 from pytket.extensions.qiskit import qiskit_to_tk
 from pytket.utils.symbolic import circuit_to_symbolic_unitary
 

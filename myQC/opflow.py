@@ -54,8 +54,27 @@ def op_sz(Nb):
     N=Nb*4
     return hamming_weight(N, w = [(-1)**i/2 for i in range(N)])
 
+def op_tz(Nb):
+    N=Nb*4
+    return hamming_weight(N, w = [(-1)**(i//2)/2 for i in range(N)])
+
 @jwt
 def op_splus(Nb):
+    N=Nb*4
+    return sum(
+        [
+            FermionicOp(
+                {
+                    f"+_{2*i} -_{2*i+1}": 1,
+                },
+                num_spin_orbitals=N,
+            )
+            for i in range(N//2)
+        ]
+    )
+
+@jwt
+def op_tplus(Nb):
     N=Nb*4
     return sum(
         [
@@ -156,6 +175,21 @@ def op_s2_v2(Nb):
     op_n = op_num(Nb)
     
     return op_n - op_n**2 / 4 + op_spin_exchange(N) / 2
+
+
+def op_t2(Nb, method='squared sum'):
+    '''
+    method: 
+        'squared sum': sx^2 + sy^2 + sz^2
+    '''
+    if method == 'squared sum':
+        tp = op_tplus(Nb)
+        tm = op_tminus(Nb)
+        
+        tz = op_tz(Nb)
+        tx = (tm+tp)/2
+        ty = (tm-tp)*1j/2
+        return tx**2+ty**2+tz**2
 
 if __name__ == "__main__":
     

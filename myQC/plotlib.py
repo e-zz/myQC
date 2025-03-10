@@ -18,6 +18,12 @@ def saver(fig, fname=None, **kwargs):
         
 from matplotlib.axes import Axes
 
+default_ls = {
+    "ls": "-",
+    "marker": "."
+    }
+
+
 default_hline_label_style = dict(      
     x=0.98,
     va="bottom",
@@ -82,7 +88,6 @@ def plot(
     if scale == "log":
         ax1.set_yscale("log")
 
-    default_ls = {"ls": "-", "marker": "."}
     # add another set of y axis labels in certain scale, which is the percentage of the difference over the base
 
     if i is not None:
@@ -481,6 +486,39 @@ def legend_show_partial_lines(ax, selected_indices):
     selected_handles = [handles[i] for i in selected_indices]
     selected_labels = [labels[i] for i in selected_indices]
     ax.legend(selected_handles, selected_labels)
+    
+def subplots_legend_keep(axs, i, j=None):
+    '''Keep the legend only in the panel specified by (i, j)
+    Specially, this removes the legend in all panels if i is False.
+    ``` 
+    subplots_legend_keep(axs, False)
+    ```
+    
+    '''
+    if not i :
+        _axs = axs.flat
+        if axs.ndim > 1:
+            _axs = axs.flat
+        for ax in axs.flat:
+            ax.legend().set_visible(False)
+    if axs.ndim > 1:
+        for row in range(len(axs)):
+
+            if j is not None and (not isinstance(row, Axes)):
+                for col in range(len(axs[row])):
+                    if row == i and col == j:
+                        continue
+                    axs[row][col].legend().set_visible(False)  # Hide the legend in other panels
+            else:
+                print(f'j not specified({j}) or row is instance of {type(row)}')
+    else:
+        for row,ax in enumerate(axs):
+            if row == i:
+                continue
+            axs[row].legend().set_visible(False)  # Hide the legend in other panels
+
+def remove_all_legends(axs):
+    subplots_legend_keep(axs, False)
 
 def braket(s):
     return rf"\langle {s} \rangle"
