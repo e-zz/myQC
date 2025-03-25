@@ -68,6 +68,11 @@ def tex_dir():
         return WKDIR() / f"tex"
 
 thesis_fig = tex_dir() / "pair_thesis/pic"
+def thesis_wktree(branch):
+    return tex_dir() / "pair_thesis.worktrees" / branch
+
+thesis_sb_pic = thesis_wktree('sb')
+
 
 def overleaf_wkdir(proj, fig_dir):
     return tex_dir() / f"overleaf/{proj}/.overleaf/git/{fig_dir}"
