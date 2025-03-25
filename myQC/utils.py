@@ -41,8 +41,38 @@ def update(data:dict, path):
         with open(path, 'wb') as f:
             dump(data, f)
 
+def pk_overwrite(ob, path):
+    print("Overwriting the database " + str(path))
+    with open(path, 'wb') as f:
+        dump(ob, f)
+
+
 def save(ob, path, key=None):
-    update({key: ob}, path)
+    if key is not None:
+        update({key: ob}, path)
+    else:
+        update({key: ob}, path)
+
+import os
+
+def data_check_point(data_provider, path, overwrite=False):
+    ''' A check_point maker.
+
+    * It store the returned value `data_provider()`  to the path `check_point_path`
+
+    * It controls the update by `overwrite=True`
+    
+    Use case
+    
+    '''
+    if not overwrite and os.path.exists(path):
+        with open(path, 'rb') as f:
+            data = load(f)
+    else:
+        data = data_provider()    
+        pk_overwrite( data, path)
+
+    return data
 
 # check linux or windows
 from platform import system
