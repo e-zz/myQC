@@ -523,6 +523,13 @@ def remove_all_legends(axs):
 def braket(s):
     return rf"\langle {s} \rangle"
 
+def add_watermark(ax, text, invisible=True, fontsize=40):
+    if invisible:
+        ax.text(0.5, 0.5, text, fontsize=fontsize, color='gray', alpha=0, ha='center', va='center', transform=ax.transAxes)
+    else:
+        ax.text(0.5, 0.5, text, fontsize=fontsize, color='gray', alpha=0.5, ha='center', va='center', transform=ax.transAxes)
+
+
 if __name__ == "__main__":
     fig, axs = plt.subplots(2,2)
     af = AxesFormatter(fig, axs)
