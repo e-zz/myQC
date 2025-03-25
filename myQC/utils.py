@@ -24,6 +24,26 @@ def short_timing(f):
 
     return wrap
 
+import os
+
+from pickle import dump, load
+
+def update(data:dict, path):
+    if os.path.exists(path) and os.path.getsize(path) > 0:
+        print(f"Updating {path} with key = {list(data.keys())}" )
+        with open(path, 'rb') as f:
+            db = load(f)
+            db.update(data)
+        with open(path, 'wb') as f:
+            dump(db, f)
+    else:
+        print("Creating a new database " + str(path))
+        with open(path, 'wb') as f:
+            dump(data, f)
+
+def save(ob, path, key=None):
+    update({key: ob}, path)
+
 # check linux or windows
 from platform import system
 from pathlib import Path
