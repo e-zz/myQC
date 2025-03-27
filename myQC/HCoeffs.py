@@ -70,3 +70,20 @@ class HamiltonianCoeffs():
 class SpinHamiltonianCoeffs(HamiltonianCoeffs):
     HamiltonianCoeffs.__doc__
     cell_size = 2
+
+class PairEncHamiltonianCoeffs(HamiltonianCoeffs):
+    HamiltonianCoeffs.__doc__
+    cell_size = 1
+    def __repr__(self):
+        return f'HamiltonianCoeffs(N={self.N}, gap={self.gap}, g={self.g}, N_part={self.N_part}, E_sp_gs={self.E_sp_gs})'    
+    def _repr_markdown_(self):
+        return f'''
+qubit number = {self.N}
+
+single particle energy: {self.spl}
+
+interaction constant: {self.g}
+
+Correct Hamming weight: {self.N_part}
+'''
+
