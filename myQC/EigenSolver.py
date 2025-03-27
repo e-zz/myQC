@@ -15,7 +15,9 @@ class ProjDiagnalizer(ExactDiagnalizer):
 
 class TotalProjDiagnalizer(ProjDiagnalizer):
     ''' Particle number projection for Spin system
-    Pairing encoding is assumed
+    Pairing encoding is assumed.
+
+    By setting `qubit2particle` to 2, the number operator is defined as the number of particles in the system.
     
     ```
         solver = TotalProjDiagnalizer(H) # H is an np.array or np.matrix
@@ -29,10 +31,11 @@ class TotalProjDiagnalizer(ProjDiagnalizer):
 
     '''
 
+    qubit2particle = 1
 
     def __init__(self, H):
         super().__init__(H)
-        self.op_N = hamming_weight(self.nq)*2  # number operator in SparsePauliOp
+        self.op_N = hamming_weight(self.nq)*self.qubit2particle  # number operator in SparsePauliOp
         self.mat_N = self.op_N.to_matrix() # number operator in matrix form
     
     def _sv_N(self, sv):
