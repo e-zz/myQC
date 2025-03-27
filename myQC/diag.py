@@ -64,6 +64,7 @@ class _EigenSolver:
 
 import numpy as np
 
+# TODO fix typo in name -> ExactDiagonalizer
 class ExactDiagnalizer(_EigenSolver):
 
     def _diag(self):
