@@ -240,7 +240,7 @@ class Statevector_Proj(Statevector):
             if count(key) == N:
                 print(key, val)
 
-    def P_A(self, A):
+    def P_A(self, A, renorm = True):
         'Total particle number projection'
         # TODO ref by using x.bit_count() method
         if Statevector_Proj.A_proj is None or (A != Statevector_Proj.A) :
@@ -248,11 +248,13 @@ class Statevector_Proj(Statevector):
             Statevector_Proj.A = A
 
         proj_sv = Statevector_Proj.A_proj.proj(self.sv.data, renormalize=False)
-            # print(f'Got 0-vector after proj to N={N} subspace')
-            # return self.__class__(null_sv(N))
-        return self.__class__(proj_sv).normalize()
 
-    def P_N(self, Nn, Np):
+        res = self.__class__(proj_sv)
+        if renorm:
+            return res.normalize()
+        return res
+
+    def P_N(self, Nn, Np,renorm=True):
         # TODO ref by using x.bit_count() method
         if Statevector_Proj.N_proj is None or (Nn != Statevector_Proj.Nn) or (Np != Statevector_Proj.Np):
             Statevector_Proj.N_proj = Number_Proj(self.sv.num_qubits // 4, Nn, Np)
@@ -262,10 +264,13 @@ class Statevector_Proj(Statevector):
         proj_sv = Statevector_Proj.N_proj.proj(self.sv.data, renormalize=False)
             # print(f'Got 0-vector after proj to N={N} subspace')
             # return self.__class__(null_sv(N))
-        return self.__class__(proj_sv).normalize()
+        res = self.__class__(proj_sv)
+        if renorm:
+            return res.normalize()
+        return res
 
 
-    def __proj(self, eigs, vecs, targ=0, sym = None):
+    def __proj(self, eigs, vecs, targ=0, sym = None,renorm=True):
         proj_c = vecs @ self.data
         for i, c in enumerate(proj_c):
             if abs(eigs[i] - targ) > 1e-4:
@@ -280,46 +285,49 @@ class Statevector_Proj(Statevector):
 
         proj_sv = proj_c @ vecs
 
-        return self.__class__(proj_sv).normalize()
+        res = self.__class__(proj_sv)
+        if renorm:
+            return res.normalize()
+        return res
 
-    def P_S(self, S=0, M=None):
+    def P_S(self, S=0, M=None, renorm=True):
         """Projection onto S eigen-subspace
         If S=0,  project onto S^2=0 subspace
         If S=1,  project onto S^2=2 subspace
         ...
 
         """
-        sv = self.__proj(*s2_eig, targ=S * (S + 1), sym='S2')
+        sv = self.__proj(*s2_eig, targ=S * (S + 1), sym='S2', renorm=renorm)
 
         if M:
-            return sv.P_Sz(M)
+            return sv.P_Sz(M, renorm=renorm)
 
         return sv
 
-    def P_Sz(self, sz=0):
+    def P_Sz(self, sz=0, renorm=True):
         """Projection onto S eigen-subspace
         If S=0,
 
         """
-        return self.__proj(*sz_eig, targ=sz, sym='Sz')
+        return self.__proj(*sz_eig, targ=sz, sym='Sz',renorm = renorm)
 
-    def P_Tz(self, tz=0):
+    def P_Tz(self, tz=0,renorm=True):
         """Projection onto T eigen-subspace
         If T=0,
 
         """
-        return self.__proj(*tz_eig, targ=tz, sym='Tz')
+        return self.__proj(*tz_eig, targ=tz, sym='Tz',renorm=renorm)
 
-    def P_T(self, T=0, M = None):
+    def P_T(self, T=0, M = None,renorm=True):
         """Projection onto T eigen-subspace
         If T=0,
 
         """
-        sv = self.__proj(*t2_eig, targ=T * (T + 1), sym='T2')
+        sv = self.__proj(*t2_eig, targ=T * (T + 1), sym='T2',renorm=renorm)
         
 
         if M:
-            return sv.P_Tz(M)
+            return sv.P_Tz(M,renorm=renorm)
 
         return sv
 
