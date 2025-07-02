@@ -144,6 +144,7 @@ class SubspaceDiagonalizer(ExactDiagnalizer):
         self._H =val
     
 class NuclearSubspaceDiagonalizer(SubspaceDiagonalizer):
+    # TODO: Use Nn and Np ?
     def __init__(self, H, Nn=None, Np=None):
         
         super().__init__(H, A=None)

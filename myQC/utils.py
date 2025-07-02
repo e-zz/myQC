@@ -2,6 +2,20 @@
 from time import time
 from functools import wraps
 
+def auto_reload():
+    '''Add
+    %load_ext autoreload
+    %autoreload 2
+    
+    Avoid magic commands in scripts
+    '''
+    from IPython import get_ipython
+    ipython = get_ipython()
+    if ipython is not None:
+        # Enable autoreload for all modules
+        ipython.magic("load_ext autoreload")
+        ipython.magic("autoreload 2")
+
 def timing(f):
     @wraps(f)
     def wrap(*args, **kw):
@@ -41,10 +55,34 @@ def update(data:dict, path):
         with open(path, 'wb') as f:
             dump(data, f)
 
+
 def pk_overwrite(ob, path):
     print("Overwriting the database " + str(path))
+    if isinstance(ob,dict):
+        update(ob, path)
+        return
     with open(path, 'wb') as f:
         dump(ob, f)
+        
+# TODO update by key
+
+# def lambda_overwrite(ob, func, path):
+#     print("Updating the database " + str(path))
+#     with open(path, 'wb') as f:
+#         dump(ob, f)
+    
+# def update_by_func(data:dict, path, func):
+#     if os.path.exists(path) and os.path.getsize(path) > 0:
+#         print(f"Updating {path} with key = {list(data.keys())}" )
+#         with open(path, 'rb') as f:
+#             db = load(f)
+#             db.update(data)
+#         with open(path, 'wb') as f:
+#             dump(db, f)
+#     else:
+#         print("Creating a new database " + str(path))
+#         with open(path, 'wb') as f:
+#             dump(data, f)
 
 
 def save(ob, path, key=None):
@@ -55,8 +93,10 @@ def save(ob, path, key=None):
 
 import os
 
-def data_check_point(data_provider, path, overwrite=False):
+def data_check_point(data_provider, path, overwrite=False, overwrite_lambda = None, key=None, args=(), kwargs={}):
     ''' A check_point maker.
+    
+    NOTE: when `data_provider` returns a dict, it will assume the pickled data is also a dict which is updated.
 
     * It store the returned value `data_provider()`  to the path `check_point_path`
 
@@ -68,12 +108,30 @@ def data_check_point(data_provider, path, overwrite=False):
     if not overwrite and os.path.exists(path):
         with open(path, 'rb') as f:
             data = load(f)
-    else:
-        data = data_provider()    
-        pk_overwrite( data, path)
+
+        # TODO ref: load(key= None)
+        if key is not None and isinstance(data, dict) and key in data:
+            print(f"Loading data from {path} with key = {key}")
+            return data[key] 
+
+        return data
+
+    print(f"Creating a new check point at {path} with key = {key}")
+    data = data_provider(*args, **kwargs)    
+    pk_overwrite( data, path)
 
     return data
 
+def can_create_file(file_path):
+    # Get the parent directory of the file
+    parent_dir = os.path.dirname(file_path)
+    
+    # Check if the parent directory exists
+    if not os.path.exists(parent_dir):
+        print(f"Parent directory does not exist: {parent_dir}")
+        return False
+    return True
+    
 # check linux or windows
 from platform import system
 from pathlib import Path

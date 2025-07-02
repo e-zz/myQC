@@ -3,6 +3,7 @@
 from matplotlib import pyplot as plt, ticker as mticker
 plt.rc('text', usetex=True)
 plt.rc('font', family='serif')
+plt.rc('font', size=10)
 # plt.rcParams["mathtext.fontset"] = "cm"
 from itertools import cycle
 
@@ -279,6 +280,24 @@ def plot_converge(
             bbox_inches ="tight"
                     )
 
+def plot_levels(x, y, fname=None, fig_ax=None, ls={}, figsize=(4,3)):
+    if fig_ax is not None:
+        fig, ax = fig_ax
+    else:
+        fig, ax = plt.subplots(figsize=figsize)
+    default_style=dict(
+        s=400, 
+        marker="_", 
+        linewidth=1, 
+        zorder=3
+    )
+    ax.scatter(
+            y = y,
+            x = [x]*len(y),
+            **{**default_style, **ls}
+        )
+    return fig,ax
+
 def enlarge_plot(ax,factor = 0.1, scale="linear", axis = 'y'):
     '''Add a percentage of the range to the axis limit. 
     When factor is negative, the range is reduced.
@@ -309,8 +328,29 @@ def enlarge_plot(ax,factor = 0.1, scale="linear", axis = 'y'):
     else:
         ax.set_xlim(new_limit)
 
-panel_markers = ('(a)', '(b)', '(c)', '(d)', '(e)', '(f)', '(g)', '(h)', '(i)', '(j)', '(k)', '(l)', '(m)', '(n)', '(o)', '(p)', '(q)', '(r)', '(s)', '(t)', '(u)', '(v)', '(w)', '(x)', '(y)', '(z)')
-def subplots_marker(axs, mode = "append", xy=(0.1, 0.1), marker_order =None, labels=None, text_option={}, **kwargs):
+def set_y_to_max_y_range(axs):
+    """Set the y-axis range of all subplots to the maximum y-axis range."""
+    if axs is list:
+        axs = np.array(axs)
+        
+    y_min = min([ax.get_ylim()[0] for ax in axs.flatten()])
+    y_max = max([ax.get_ylim()[1] for ax in axs.flatten()])
+    for ax in axs.flatten():
+        ax.set_ylim(y_min, y_max)
+
+panel_markers = np.array(('(a)', '(b)', '(c)', '(d)', '(e)', '(f)', '(g)', '(h)', '(i)', '(j)', '(k)', '(l)', '(m)', '(n)', '(o)', '(p)', '(q)', '(r)', '(s)', '(t)', '(u)', '(v)', '(w)', '(x)', '(y)', '(z)'))
+def subplots_marker(axs, mode = "append", xy=(0.1, 0.1), marker_order =None, labels=None, **text_option):
+    '''
+    use options for ax.text
+    for example:
+    ```python
+    subplots_marker(axs, xy=(0.1, 0.1), fontsize=12, ha='left', va='top')
+    ```
+    mode: "append" or "std"
+    - "append": append the marker to the label
+    - "std": use the standard markers (panel_markers) as labels
+    marker_order: None or a list of indices to select the markers from panel_markers
+    '''
     all_markers = panel_markers
     if marker_order is not None:
         all_markers = panel_markers[marker_order]
@@ -353,12 +393,18 @@ def keep_left_ylabel(axs):
         for ax in col.flat:
             ax.set_ylabel('')
     else:
-        axs[0].set_ylabel('')
+        for ax in axs[1:]:
+            ax.set_ylabel('')
 
 def remove_all_y_labels(axs, common_label=None):
     'Remove all y labels or replace by a common y_label in the very left.'
-    for ax in axs.flat:
+    figure = axs.flat[0].get_figure()
+    
+    # Remove labels from all axes in the figure (including twins)
+    for ax in figure.axes:
         ax.set_ylabel('')
+    # for ax in axs.flat:
+    #     ax.set_ylabel('')
         
     if common_label is not None:
         figure = axs.flat[0].get_figure()
