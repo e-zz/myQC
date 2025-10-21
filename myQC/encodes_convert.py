@@ -67,7 +67,7 @@ def bit2vec(bits, num_qubits=None):
         return res
 
 
-def vec2bit(vec, rnd=False, skip_null=True):
+def vec2bit(vec, rnd=None, skip_null=True):
     """Convert bitstring in standard binary encoding to a vector in standard binary basis
     [0,0,0,1] -> {'11':1}
 
@@ -81,8 +81,8 @@ def vec2bit(vec, rnd=False, skip_null=True):
     int2bit = "{0:0" + f"{num_qubits}b}}"
     # it gives a format string like {0:08b}
 
-    if rnd:
-        _vec = np.round(vec, decimals=4)
+    if rnd is not None:
+        _vec = np.round(vec, decimals=rnd)
     else:
         _vec = np.array(vec)
 
